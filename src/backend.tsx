@@ -1,11 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { createClient, Session, SupabaseClient } from '@supabase/supabase-js';
 
-declare const process: { env: { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string } };
+declare const process: { env: { SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; SUPABASE_ANON_KEY?: string } };
 const url = process.env.SUPABASE_URL || '';
-const anon = process.env.SUPABASE_ANON_KEY || '';
-export const backendConfigured = Boolean(url && anon);
-const client: SupabaseClient | null = backendConfigured ? createClient(url, anon, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+// Publishable keys are the current Supabase browser key; keep the legacy anon variable as a fallback.
+const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
+export const backendConfigured = Boolean(url && publishableKey);
+const client: SupabaseClient | null = backendConfigured ? createClient(url, publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
 
 type BackendContextValue = { client: SupabaseClient | null; session: Session | null; ready: boolean };
 const BackendContext = createContext<BackendContextValue>({ client: null, session: null, ready: false });
